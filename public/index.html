@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100e17">
+  <title>问隅 · AI 对话</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 5v14"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-2 2v-9.5A7.5 7.5 0 0 1 11.5 4h1a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M8 11.5h8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5L11.5 7M14 10.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1.5-1.5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m13.5 6.5 4 4M5 19l1-5L16.5 3.5a1.4 1.4 0 0 1 2 0l2 2a1.4 1.4 0 0 1 0 2L10 18l-5 1Z"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-5-6c0-1.8-3-2.5-3-6a6 6 0 0 1 12 0c0 3.5-3 4.2-3 6Z"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m6 7 5 5-5 5m7 0h5"/><rect x="3" y="4" width="18" height="16" rx="3"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#message">跳到消息输入</a>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="会话侧栏">
+      <div class="brand">
+        <img src="/mark.svg" alt="" width="40" height="40">
+        <div><strong>问隅</strong><span>AI 对话工作台</span></div>
+        <button type="button" class="icon-button sidebar-close" aria-label="关闭会话侧栏"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <button type="button" class="new-chat" id="new-chat">
+        <svg aria-hidden="true"><use href="#i-plus"/></svg> 新建对话
+      </button>
+      <nav class="history" aria-label="会话历史">
+        <h2>最近对话</h2>
+        <p id="history-empty">暂无对话记录</p>
+        <ul id="history-list"></ul>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" id="sidebar-connection" class="connection-button" aria-haspopup="dialog">
+          <span class="connection-tile"><svg aria-hidden="true"><use href="#i-link"/></svg></span>
+          <span><strong>连接设置</strong><small id="sidebar-status">正在读取配置…</small></span>
+          <svg class="chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+      </div>
+    </aside>
+    <button type="button" class="sidebar-scrim" tabindex="-1" aria-hidden="true" hidden></button>
+
+    <main class="workspace" id="workspace">
+      <header class="topbar">
+        <div class="top-title">
+          <button type="button" class="icon-button sidebar-toggle" aria-label="打开会话侧栏" aria-controls="sidebar" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+          <span class="workspace-label">对话工作台</span>
+        </div>
+        <div class="top-actions">
+          <button type="button" id="model-button" class="model-button" aria-haspopup="dialog">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="top-model" translate="no">模型连接</span>
+            <svg aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button type="button" class="icon-button" id="delete-chat" aria-label="删除当前对话" title="删除当前对话" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+        </div>
+      </header>
+
+      <div class="scroll-area" id="scroll-area">
+        <div class="content">
+          <section id="welcome" aria-labelledby="welcome-title">
+            <div class="hero">
+              <img class="hero-art" src="/orbit.webp" alt="" width="960" height="640" fetchpriority="high">
+              <div class="hero-copy">
+                <h1 id="welcome-title">今天，<br><span>想聊点什么？</span></h1>
+                <p>从一个问题、一段文字，<br>或者一个还没成形的点子开始。</p>
+              </div>
+            </div>
+            <section class="suggestions" aria-labelledby="suggestions-title">
+              <h2 id="suggestions-title">试着问问</h2>
+              <div class="prompt-grid">
+                <button type="button" class="prompt" data-prompt="帮我起草一封简洁、有礼貌的会议邀请邮件。先向我确认必要信息。">
+                  <span class="prompt-icon lavender"><svg aria-hidden="true"><use href="#i-pen"/></svg></span>
+                  <svg class="prompt-arrow" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                  <strong>写一封邮件</strong><small>把想说的话整理成一封邮件</small>
+                </button>
+                <button type="button" class="prompt" data-prompt="用一个生活中的例子解释什么是复利，再给出一个简单的数字算例。">
+                  <span class="prompt-icon amber"><svg aria-hidden="true"><use href="#i-bulb"/></svg></span>
+                  <svg class="prompt-arrow" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                  <strong>理解一个概念</strong><small>用生活中的例子讲清复杂概念</small>
+                </button>
+                <button type="button" class="prompt" data-prompt="用 JavaScript 写一个简短的数组去重示例，给出代码，并说明它如何保留原始顺序。">
+                  <span class="prompt-icon mint"><svg aria-hidden="true"><use href="#i-terminal"/></svg></span>
+                  <svg class="prompt-arrow" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                  <strong>解决代码问题</strong><small>从一个可运行的小例子开始</small>
+                </button>
+              </div>
+            </section>
+          </section>
+          <section id="conversation" aria-labelledby="conversation-title" hidden>
+            <h1 id="conversation-title"></h1>
+            <ol id="messages" aria-label="对话消息"></ol>
+          </section>
+        </div>
+      </div>
+
+      <div class="composer-area">
+        <div class="composer-inner">
+          <button type="button" id="jump-latest" class="jump-latest icon-button" aria-label="跳到最新消息" title="跳到最新消息" hidden><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+          <div class="chat-feedback" id="chat-feedback" hidden>
+            <p id="chat-error" role="status"></p>
+            <button type="button" id="retry" hidden>重试</button>
+          </div>
+          <form id="chat-form" class="composer">
+            <label for="message" class="sr-only">输入消息</label>
+            <textarea id="message" name="message" placeholder="输入你的问题…" rows="2" maxlength="4000" autocomplete="off" disabled></textarea>
+            <div class="composer-actions">
+              <span class="shortcuts"><kbd>Enter</kbd> 发送 <span aria-hidden="true">·</span> <kbd>Shift + Enter</kbd> 换行</span>
+              <button type="submit" class="send-button" id="send" aria-label="发送消息" disabled><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+              <button type="button" class="send-button stop-button" id="stop" aria-label="停止生成" hidden><svg aria-hidden="true"><use href="#i-stop"/></svg></button>
+            </div>
+          </form>
+          <p class="privacy"><svg aria-hidden="true"><use href="#i-lock"/></svg> <span><span id="storage-note">历史记录仅保存在当前浏览器。</span> 发送的内容会交由模型服务处理。</span></p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="connection-dialog" class="dialog" aria-labelledby="connection-title">
+    <div class="dialog-heading">
+      <h2 id="connection-title">连接设置</h2>
+      <button type="button" class="icon-button" data-close="connection" aria-label="关闭连接设置"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <dl class="model-details">
+      <div><dt>模型</dt><dd id="dialog-model" translate="no">正在读取…</dd></div>
+      <div><dt>服务状态</dt><dd id="dialog-status">正在读取…</dd></div>
+    </dl>
+    <form id="connect-form">
+      <label for="access-code">访问口令</label>
+      <input id="access-code" name="access-code" type="password" maxlength="256" autocomplete="current-password" aria-describedby="connection-hint connection-error">
+      <p class="field-help" id="connection-hint">请输入部署者提供的访问口令。</p>
+      <p class="field-error" role="status" id="connection-error"></p>
+      <div class="dialog-actions">
+        <button type="button" id="disconnect-button" class="secondary-button" hidden>断开当前连接</button>
+        <button type="submit" id="connect-button" class="primary-button">连接模型</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <form method="dialog">
+      <div class="dialog-heading"><h2 id="delete-title">删除这段对话？</h2></div>
+      <p class="field-help" id="delete-description">这会永久移除当前浏览器中的这段对话。</p>
+      <div class="dialog-actions">
+        <button value="cancel" class="secondary-button" autofocus>取消</button>
+        <button value="delete" class="danger-button">删除对话</button>
+      </div>
+    </form>
+  </dialog>
+  <p class="sr-only" id="announcement" role="status"></p>
+</body>
+</html>

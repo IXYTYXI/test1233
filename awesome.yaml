@@ -1,0 +1,34 @@
+schemaVersion: 2
+app:
+  name: 问隅
+  description: 通过可配置的大模型 API 进行流式多轮对话。
+  subdomain: wenyu
+services:
+  web:
+    kind: web
+    build:
+      context: .
+      dockerfile: Dockerfile
+    port: 8080
+    env:
+      PORT: "8080"
+      MODEL_BASE_URL: "https://api.openai.com/v1"
+      MODEL_NAME: "gpt-4.1-mini"
+    secretRefs:
+      MODEL_API_KEY: MODEL_API_KEY
+      CHAT_ACCESS_CODE: CHAT_ACCESS_CODE
+    resources:
+      cpu: 0.25
+      memoryMiB: 128
+    healthcheck:
+      type: http
+      path: /healthz
+      intervalSeconds: 10
+      timeoutSeconds: 3
+      retries: 3
+      startPeriodSeconds: 15
+routes:
+  - path: /
+    match: prefix
+    service: web
+    stripPrefix: false
